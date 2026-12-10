@@ -54,7 +54,7 @@ Codex에서 연결하려면 [플러그인 설치·사용](docs/플러그인.md)�
 
 ## 터미널에서도 사용
 
-먼저 같은 폴더에서 `python -m studio --no-browser`로 서버를 실행합니다. CLI는 서버 API를 사용하므로 화면과 같은 권한·배포 검사를 적용합니다.
+앱 ZIP은 아이콘으로 서버를 실행한 뒤, 아래 예시의 `python` 대신 `.\runtime\python\python.exe`를 사용합니다. 소스 설치는 같은 폴더에서 `python -m studio --no-browser`로 서버를 실행합니다. CLI는 서버 API를 사용하므로 화면과 같은 권한·배포 검사를 적용합니다.
 
 ```powershell
 python -m studio.cli --json status
