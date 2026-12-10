@@ -1,4 +1,4 @@
-# Windows 앱 배포 — 공공영상 제작소 0.1.3
+# Windows 앱 배포 — 공공영상 제작소 0.1.4
 
 ## 1. 생각 — 설치 부담 줄이기
 
@@ -6,7 +6,7 @@
 
 ## 2. 계획 — 사용 흐름
 
-1. GitHub Releases의 `public-video-studio-0.1.3-windows-x64.zip`을 받는다.
+1. GitHub Releases의 `public-video-studio-0.1.4-windows-x64.zip`을 받는다.
 2. 압축을 모두 풀고 폴더 안의 **공공영상 제작소.exe**를 두 번 클릭한다.
 3. 첫 실행에 필요한 AI 모델과 영상 처리 도구를 자동으로 준비한다. 인터넷과 모델 약 3GB·별도 도구·원본 및 결과물을 보관할 여유 공간이 필요하다.
 4. 준비가 끝나면 이 PC의 편집 화면이 열린다. 다음부터는 같은 아이콘을 연다.
@@ -41,7 +41,7 @@ cd app
 npm ci
 npm run build
 cd ..
-python -m maintenance.build_portable --output private/build-0.1.3
+python -m maintenance.build_portable --output private/build-0.1.4
 ```
 
 빌드는 변경사항을 커밋한 뒤 실행한다. 소스는 Git의 추적된 파일만 사용하며, 임베디드 Python·wheel의 URL/버전/SHA256은 `maintenance/portable-lock.json`에 기록한다. 배포 ZIP에는 Python LICENSE와 각 wheel의 dist-info 라이선스를 보존하고 `portable-build.json`에 소스 커밋을 기록한다. ZIP과 SHA256SUMS를 함께 공개한다. Mac은 빌드하거나 검증하지 않는다.

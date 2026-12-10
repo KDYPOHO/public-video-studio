@@ -72,10 +72,53 @@ def pipeline_case(tmp_path, monkeypatch):
     def render(source, target, *args, music=None, **kwargs):
         renders.append(music)
         target.write_bytes(b"with music" if music else b"without music")
+        return {"peak_repairs": []}
 
     monkeypatch.setattr(media, "render", render)
     monkeypatch.setattr(ocr, "sample", lambda *args: dict(available=True, samples=[], scope="시험"))
     return store, p, captures, renders
+
+
+def test_audio_repair_history_survives_reusing_render_cache(pipeline_case, monkeypatch):
+    store, p, _, renders = pipeline_case
+    render = media.render
+
+    def repaired(*args, **kwargs):
+        result = render(*args, **kwargs)
+        result["peak_repairs"] = [{"attempt": 1, "before_tp": -1.47, "after_tp": "-1.73"}]
+        return result
+
+    monkeypatch.setattr(media, "render", repaired)
+    jobs = Jobs(store)
+    jobs.process(p["id"], threading.Event())
+    first = [r for r in store.get(p["id"])["review"]["repairs"] if r.get("stage") == "encoded_audio_peak"]
+    assert len(first) == 2
+    count = len(renders)
+    jobs.process(p["id"], threading.Event())
+    assert len(renders) == count
+    assert [r for r in store.get(p["id"])["review"]["repairs"] if r.get("stage") == "encoded_audio_peak"] == first
+
+
+def test_peak_that_still_exceeds_ceiling_remains_a_release_blocker(pipeline_case, monkeypatch):
+    store, p, _, _ = pipeline_case
+    monkeypatch.setattr(media, "loudness", lambda *unused: {"input_i": "-16", "input_tp": "-1.47"})
+    Jobs(store).process(p["id"], threading.Event())
+    report = store.get(p["id"])["review"]
+    peaks = [i for i in report["issues"] if i["code"] == "true_peak"]
+    assert len(peaks) == 2
+    assert all(i["severity"] == "blocker" for i in peaks)
+    assert report["release_allowed"] is False
+
+
+@pytest.mark.parametrize("invalid_peak", ["nan", "inf", "-inf", None, "unmeasured"])
+def test_invalid_peak_measurement_is_never_accepted(pipeline_case, monkeypatch, invalid_peak):
+    store, p, _, _ = pipeline_case
+    monkeypatch.setattr(media, "loudness", lambda *unused: {"input_i": "-16", "input_tp": invalid_peak})
+    Jobs(store).process(p["id"], threading.Event())
+    report = store.get(p["id"])["review"]
+    unmeasured = [i for i in report["issues"] if i["code"] == "audio_unmeasured"]
+    assert len(unmeasured) == 2
+    assert all(i["severity"] == "blocker" for i in unmeasured)
 
 
 def test_review_includes_uncaptioned_tail_and_original_audio(pipeline_case):

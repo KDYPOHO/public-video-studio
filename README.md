@@ -6,6 +6,8 @@
 
 영상 편집이 낯선 공무원분들도 편안하게 소식을 전할 수 있도록, 편집 부담을 덜어드리고 싶은 마음으로 만들었습니다.
 
+**[홈페이지·쉬운 설치 안내](https://public-video-studio-kdy.kdy0512082.chatgpt.site)** · [Windows 앱 다운로드](https://github.com/KDYPOHO/public-video-studio/releases/tag/v0.1.4)
+
 ## 사용할 수 있는 기능
 
 1. **영상 넣기** — 10분 이내 MP4/MOV 한 편을 선택하고 **영상 올리고 자동 제작**을 누릅니다. 이름·출처는 선택 사항이며 권한 확인은 자동 승인하지 않습니다. 공식 TXT·텍스트 PDF·DOCX·HWPX, 사진, SRT·승인 음원을 추가할 수 있습니다.
@@ -22,7 +24,7 @@
 
 **Windows에서 처음 쓰는 분**
 
-1. [Windows 앱 ZIP](https://github.com/KDYPOHO/public-video-studio/releases/download/v0.1.3/public-video-studio-0.1.3-windows-x64.zip)을 받아 압축을 모두 풉니다. GitHub의 `Source code` ZIP과는 다릅니다.
+1. [Windows 앱 ZIP](https://github.com/KDYPOHO/public-video-studio/releases/download/v0.1.4/public-video-studio-0.1.4-windows-x64.zip)을 받아 압축을 모두 풉니다. GitHub의 `Source code` ZIP과는 다릅니다.
 2. **공공영상 제작소.exe** 아이콘을 두 번 클릭합니다. **Python·Node.js·Git을 따로 설치하지 않아도 됩니다.**
 3. 첫 실행에 AI 모델·도구를 자동으로 준비하고 편집 화면을 엽니다. **영상 선택 → 올리고 자동 제작 → 검수본 다운로드** 순서로 사용합니다.
 4. 앱 창에서 **바탕화면 바로가기**를 만들면 다음부터 그 아이콘으로 켤 수 있습니다.
@@ -89,7 +91,7 @@ python -m studio.cli cancel <프로젝트ID>
 
 ## 개발과 검증
 
-아이콘 실행 앱의 실제 검사와 남은 범위: [0.1.3 검증 기록](docs/0.1.3검증.md).
+아이콘 실행 앱의 실제 검사: [0.1.3 검증 기록](docs/0.1.3검증.md). 자막 분리 보완과 실제 한국어 낭독 시험: [자막 품질 검증](docs/자막품질검증.md). 최신 공개 상태와 남은 범위는 [공개 상태 및 검증](docs/공개상태및검증.md)을 확인하세요.
 
 공개 가능한 합성 예제는 Windows 한국어 음성이 설치된 개발 PC에서 `python maintenance/make_test_video.py`로 만듭니다. 기본 출력은 새 `private/demo-fixture/` 폴더이며 기존 폴더는 덮어쓰지 않습니다. 실제 정책·기관의 영상이 아닙니다.
 
