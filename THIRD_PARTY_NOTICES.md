@@ -4,6 +4,7 @@
 
 | 구성요소 | 용도 | 원문과 라이선스 확인 |
 |---|---|---|
+| CPython 임베디드 배포 | 별도 설치 없는 Windows 앱 실행 | [공식 배포](https://www.python.org/downloads/release/python-31317/), 배포 폴더의 runtime/python/LICENSE.txt |
 | whisper.cpp | PC 내부 음성 인식 | [소스 및 MIT 라이선스](https://github.com/ggml-org/whisper.cpp) |
 | Whisper 모델 | 한국어 음성 인식 가중치 | [원본 모델](https://github.com/openai/whisper), [변환 모델](https://huggingface.co/ggerganov/whisper.cpp) |
 | llama.cpp | PC 내부 언어 모델 실행 | [소스 및 MIT 라이선스](https://github.com/ggml-org/llama.cpp) |
@@ -17,6 +18,7 @@
 ## 실행 도구와 모델
 
 - 모델과 실행 도구 바이너리를 Git 저장소에 포함하지 않습니다. 별도 설치 도구가 공식 배포처에서 내려받고 SHA-256을 확인합니다.
+- Windows 앱 ZIP에는 공식 Python 임베디드 배포와 고정된 Python wheel 패키지를 포함합니다. Python LICENSE.txt, 각 패키지의 dist-info 라이선스 파일, portable-build.json의 정확한 버전·다운로드 출처를 함께 제공합니다. FFmpeg 바이너리는 앱 ZIP에 넣지 않고 첫 실행 시 공식 imageio-ffmpeg wheel에서 자동 다운로드·검증합니다.
 - FFmpeg의 적용 라이선스는 실제 빌드 옵션에 따라 달라집니다. libx264 등을 포함한 빌드는 GPL 구성요소를 포함할 수 있습니다. FFmpeg를 별도로 재배포할 때는 해당 빌드의 고지와 정확한 대응 소스 제공 조건을 확인해야 합니다.
 - 글꼴은 각 PC의 시스템 글꼴을 사용합니다. Windows의 맑은 고딕이나 Mac 시스템 글꼴 파일을 이 저장소에 복제하지 않습니다.
 - 빌드된 웹 화면을 포함하는 배포 ZIP에는 React·React DOM·Scheduler·Lucide의 고지를 `licenses/web-ui/`에 함께 제공합니다. 자체 코드의 저작자 표시가 이들 외부 코드의 저작권 표시를 대체하지 않습니다.
