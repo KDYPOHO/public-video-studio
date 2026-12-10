@@ -8,6 +8,7 @@ import json
 import platform
 import shutil
 import stat
+import sys
 import tarfile
 import time
 import urllib.error
@@ -16,6 +17,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ''}:
+    sys.path.insert(0, str(ROOT))
 USER_AGENT = 'PublicVideoStudio/0.1 (local setup)'
 WHISPER_TAG = 'b5907'
 LLAMA_TAG = 'b13132'
@@ -224,6 +227,8 @@ def install(cpu: bool = False):
         if kind != 'model':
             extract_safe(path, ROOT / 'runtime' / kind)
         records.append({**asset, 'kind': kind, 'path': str(path.relative_to(ROOT))})
+    from maintenance.vc_runtime import ensure as ensure_vc
+    ensure_vc(ROOT)
     manifest = {'installed_at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'platform': platform.platform(),
                 'backend': 'cpu' if cpu else 'cuda-12.4',
                 'whisper_tag': WHISPER_TAG, 'llama_tag': LLAMA_TAG, 'assets': records}
