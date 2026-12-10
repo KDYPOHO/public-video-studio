@@ -19,6 +19,26 @@ ROOT = Path(__file__).resolve().parents[1]
 USER_AGENT = 'PublicVideoStudio/0.1 (local setup)'
 WHISPER_TAG = 'b5907'
 LLAMA_TAG = 'b13132'
+# Official release API digests verified 2026-12-10. Resolve pinned versions without
+# anonymous API requests, which can be rate limited on institutional/shared networks.
+RUNTIME_RELEASES = {
+    ('ggml-org/whisper.cpp', 'b5907'): {
+        'whisper-bin-x64.zip': (
+            'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b', 9168428),
+        'whisper-bin-win-cuda-12.4.0-x64.zip': (
+            '34f872ce724ca1ff0a4afca481853e5ee74250f8cb22153e499f953562846039', 735571214),
+    },
+    ('ggml-org/llama.cpp', 'b13132'): {
+        'llama-b13132-bin-win-cpu-x64.zip': (
+            'a6e7c6fc3473e09dd2af53cb6a1ee5db97278afa27e8e423d88098e698819938', 25646806),
+        'llama-b13132-bin-win-cuda-12.4-x64.zip': (
+            '5f65acd7c7f9c00be902b79d7fc40d405203c2bd3447672f331f5b237d99aeb9', 377353485),
+        'cudart-llama-bin-win-cuda-12.4-x64.zip': (
+            '8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6', 391443627),
+        'llama-b13132-bin-macos-arm64.tar.gz': (
+            '32af61fb235f2cced4a291977c425926884e6f2dc59bdd72017fa8285cabe7db', 17266103),
+    },
+}
 OCR_COMMIT = '87416418657359cb625c412a48b6e1d6d41c29bd'
 OCR_FILES = {
     'kor': {'sha256': '6b85e11d9bbf07863b97b3523b1b112844c43e713df8b66418a081fd1060b3b2', 'size': 1677415},
@@ -115,11 +135,13 @@ def download(url: str, target: Path, expected: str, size: int = 0):
 
 
 def release_asset(repo: str, tag: str, suffix: str):
-    release = fetch_json(f'https://api.github.com/repos/{repo}/releases/tags/{tag}')
-    asset = next((a for a in release['assets'] if a['name'].endswith(suffix)), None)
-    if not asset or not asset.get('digest', '').startswith('sha256:'):
-        raise ValueError(f'Official checksum not available: {repo} {suffix}')
-    return {'name': asset['name'], 'url': asset['browser_download_url'], 'sha256': asset['digest'][7:], 'size': asset['size']}
+    assets = RUNTIME_RELEASES.get((repo, tag), {})
+    matches = [(name, values) for name, values in assets.items() if name.endswith(suffix)]
+    if len(matches) != 1:
+        raise ValueError(f'Exactly one pinned official runtime is required: {repo} {tag} {suffix}')
+    name, (sha256, size) = matches[0]
+    return {'name': name, 'url': f'https://github.com/{repo}/releases/download/{tag}/{name}',
+            'sha256': sha256, 'size': size}
 
 
 def model_asset(repo: str, filename: str):
