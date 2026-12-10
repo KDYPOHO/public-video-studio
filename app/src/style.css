@@ -1,7 +1,7 @@
 /* 1. Local identity and readable foundations. No network fonts or images. */
 @font-face {
   font-family: "Studio Brush";
-  src: url("/brand/fonts/StudioBrush-Brand.woff2") format("woff2");
+  src: url("./assets/brand/fonts/StudioBrush-Brand.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -365,13 +365,13 @@ main {
   align-items: center;
   gap: 20px;
   min-height: 210px;
-  padding: 24px 32px;
+  padding: 24px 32px 42px;
   border-radius: 12px;
   overflow: hidden;
   margin-bottom: 22px;
   background:
     linear-gradient(90deg, #142c37ed 0%, #142c37bd 48%, #142c3730 100%),
-    url("/brand/river-poster.jpg") center 48% / cover;
+    url("./assets/brand/river-poster.jpg") center 48% / cover;
   color: #fffaf0;
 }
 .eyebrow {
@@ -415,6 +415,16 @@ main {
 }
 .edition span {
   display: block;
+}
+.landscape-credit {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  color: #fffaf0;
+  background: #142c37db;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 14px;
 }
 .steps {
   display: grid;
@@ -757,7 +767,7 @@ main {
   font-weight: 700;
   background:
     linear-gradient(#213b4b40, #213b4b80),
-    url("/brand/river-poster.jpg") center / cover;
+    url("./assets/brand/river-poster.jpg") center / cover;
 }
 .preview-wide {
   width: 200px;
@@ -1451,7 +1461,7 @@ main {
     display: none;
   }
   .studio-banner {
-    padding: 24px;
+    padding: 24px 24px 42px;
   }
   .edition {
     display: none;
@@ -1555,7 +1565,7 @@ main {
     padding: 18px 14px 0;
   }
   .studio-banner {
-    padding: 22px 20px;
+    padding: 22px 20px 42px;
     min-height: 210px;
     background-position: center;
   }

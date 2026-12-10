@@ -529,6 +529,7 @@ function App() {
                 v{health?.version.split(".").slice(0, 2).join(".") || "0.1"}
               </span>
             </div>
+            <span className="landscape-credit">AI 가상 풍경</span>
           </div>
           <nav className="steps" aria-label="제작 단계">
             {[
