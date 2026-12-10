@@ -101,7 +101,8 @@ def main(argv=None):
         encoding='utf-8-sig',
     )
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    manifest = {'version': version, 'source_commit': commit, 'python': lock['python'], 'wheels': lock['wheels']}
+    manifest = {'version': version, 'source_commit': commit, 'python': lock['python'], 'wheels': lock['wheels'],
+                'vc_runtime': json.loads((stage / 'maintenance/vc-runtime.json').read_text(encoding='utf-8'))}
     (stage / 'portable-build.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     # The user's PATH contains no Python, Node, Git, FFmpeg, or compiler during this check.
     env = {**os.environ, 'PATH': str(Path(os.environ['SystemRoot']) / 'System32')}

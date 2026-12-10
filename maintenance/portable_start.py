@@ -177,6 +177,8 @@ def main(argv=None):
         check()
         with SetupLock(ROOT):
             ensure_ffmpeg()
+            from maintenance.vc_runtime import ensure as ensure_vc
+            ensure_vc(ROOT)
             if not ready():
                 print('처음 실행 준비 · AI 모델과 도구를 자동으로 내려받습니다. 인터넷이 필요합니다.', flush=True)
                 print('이 PC 폴더 안에만 저장합니다. 영상과 문서는 전송하지 않습니다.', flush=True)

@@ -1,4 +1,4 @@
-# Windows 앱 배포 — 공공영상 제작소 0.1.4
+# Windows 앱 배포 — 공공영상 제작소 0.1.5
 
 ## 1. 생각 — 설치 부담 줄이기
 
@@ -6,7 +6,7 @@
 
 ## 2. 계획 — 사용 흐름
 
-1. GitHub Releases의 `public-video-studio-0.1.4-windows-x64.zip`을 받는다.
+1. GitHub Releases의 `public-video-studio-0.1.5-windows-x64.zip`을 받는다.
 2. 압축을 모두 풀고 폴더 안의 **공공영상 제작소.exe**를 두 번 클릭한다.
 3. 첫 실행에 필요한 AI 모델과 영상 처리 도구를 자동으로 준비한다. 인터넷과 모델 약 3GB·별도 도구·원본 및 결과물을 보관할 여유 공간이 필요하다.
 4. 준비가 끝나면 이 PC의 편집 화면이 열린다. 다음부터는 같은 아이콘을 연다.
@@ -18,6 +18,7 @@
 
 - 자체 WinForms 실행 파일·아이콘, 공식 Python 3.13.17 임베디드 실행 환경, 고정한 Python 패키지와 완성된 웹 화면을 포함한다.
 - 실행 환경은 앱 폴더에만 놓는다. 관리자 권한, 시스템 Python, PATH 변경, 레지스트리 음성 등록이나 보안 기능 해제를 요구하지 않는다.
+- Visual C++ 실행 DLL도 Microsoft 공식 패키지에서 첫 실행에 자동 준비한다. 설치 프로그램을 실행하거나 Windows 시스템에 추가 설치하지 않고 앱 폴더에만 배치한다.
 - FFmpeg는 공식 imageio-ffmpeg 배포 wheel에서 첫 실행에 내려받고 고정 SHA256과 지정 바이너리 해시를 검사한다. AI 도구·모델·OCR도 기존 공식 다운로드 및 체크섬 검사를 사용한다.
 - 모델·영상·문서·검수 결과는 앱 폴더 안에 보관한다. 설치용 다운로드와 원본 처리 과정은 구분한다. 준비된 앱을 다시 열 때는 모델 다운로드 없이 실행한다.
 - 앱 실행기가 소유한 Python과 하위 작업만 종료한다. 다른 폴더에서 실행한 앱이나 기존 서버는 종료하지 않는다. 종료 후 다시 열면 완료된 다운로드와 원본은 보존한다.
@@ -41,7 +42,7 @@ cd app
 npm ci
 npm run build
 cd ..
-python -m maintenance.build_portable --output private/build-0.1.4
+python -m maintenance.build_portable --output private/build-0.1.5
 ```
 
 빌드는 변경사항을 커밋한 뒤 실행한다. 소스는 Git의 추적된 파일만 사용하며, 임베디드 Python·wheel의 URL/버전/SHA256은 `maintenance/portable-lock.json`에 기록한다. 배포 ZIP에는 Python LICENSE와 각 wheel의 dist-info 라이선스를 보존하고 `portable-build.json`에 소스 커밋을 기록한다. ZIP과 SHA256SUMS를 함께 공개한다. Mac은 빌드하거나 검증하지 않는다.
