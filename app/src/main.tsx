@@ -591,7 +591,7 @@ function App() {
                   <span className="section-index">01</span>
                   <div>
                     <h2>제작할 자료</h2>
-                    <p>원본은 그대로 보관하고, 편집 결과는 별도로 만듭니다.</p>
+                    <p>① 영상 선택 → ② 올리고 자동 제작 → ③ 검수본 다운로드</p>
                   </div>
                 </div>
                 {!project && (
@@ -622,7 +622,10 @@ function App() {
                       ? `${files.length}개 파일을 선택했습니다`
                       : "영상과 자료를 이곳에 놓으세요"}
                   </h3>
-                  <p>영상 한 편만 올려도 자동 제작을 시작합니다.</p>
+                  <p>
+                    영상 한 편이면 시작할 수 있어요. 문서·사진·자막은
+                    선택입니다.
+                  </p>
                   <button
                     className="secondary"
                     disabled={busy || active(project)}
@@ -693,7 +696,10 @@ function App() {
                   </label>
                 </div>
                 <div className="upload-action">
-                  <span>권한·출처는 자료별로 수정할 수 있습니다.</span>
+                  <span>
+                    출처·권한 체크 없이도 제작할 수 있어요. 배포 전에 실제로
+                    확인해 주세요.
+                  </span>
                   <button
                     className="primary"
                     disabled={!files.length || busy || active(project)}
