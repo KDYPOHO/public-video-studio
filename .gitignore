@@ -1,0 +1,16 @@
+.venv/
+node_modules/
+app/dist/
+runtime/
+models/
+private/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.log
+.DS_Store
+/docs/구현작업지시.md
+/docs/작업기록.md
+/docs/플러그인작업지시.md

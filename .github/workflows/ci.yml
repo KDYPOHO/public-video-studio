@@ -1,0 +1,52 @@
+name: Build and verify
+
+on:
+  push:
+    branches: [main, feature/initial-editor]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python, 1080p render, and UI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Install public OCR language data
+        run: python -c "from maintenance.install_local_ai import install_ocr; install_ocr()"
+      - name: Check Python code
+        run: python -m ruff check studio tests maintenance validation
+      - name: Build local UI
+        working-directory: app
+        run: npm ci
+      - name: Compile TypeScript and production bundle
+        working-directory: app
+        run: npm run build
+      - name: Test application, subtitles, export gates, and actual video renders
+        run: python -m pytest tests validation -q
+      - name: Show actual runner architecture
+        run: python -c "import platform; print(platform.platform()); print(platform.machine())"

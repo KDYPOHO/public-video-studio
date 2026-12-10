@@ -1,0 +1,29 @@
+# 외부 구성요소와 자료
+
+이 저장소의 자체 코드는 [MIT 라이선스](LICENSE)로 공개합니다. 외부 모델·프로그램·글꼴·사용자가 넣는 자료의 권리를 이 라이선스가 대체하지 않습니다.
+
+| 구성요소 | 용도 | 원문과 라이선스 확인 |
+|---|---|---|
+| whisper.cpp | PC 내부 음성 인식 | [소스 및 MIT 라이선스](https://github.com/ggml-org/whisper.cpp) |
+| Whisper 모델 | 한국어 음성 인식 가중치 | [원본 모델](https://github.com/openai/whisper), [변환 모델](https://huggingface.co/ggerganov/whisper.cpp) |
+| llama.cpp | PC 내부 언어 모델 실행 | [소스 및 MIT 라이선스](https://github.com/ggml-org/llama.cpp) |
+| Qwen3 4B | 제작·검수 판단 모델 | [모델 카드 및 Apache-2.0 라이선스](https://huggingface.co/Qwen/Qwen3-4B-GGUF) |
+| FFmpeg / imageio-ffmpeg | 영상·음성 변환과 렌더 | [FFmpeg 라이선스](https://ffmpeg.org/legal.html), [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) |
+| React / Vite / TypeScript | 로컬 웹 화면 | [React](https://github.com/facebook/react), [Vite](https://github.com/vitejs/vite), [TypeScript](https://github.com/microsoft/TypeScript) |
+| FastAPI / Uvicorn / Pydantic | 로컬 서버와 입력 검증 | 각 패키지에 포함된 라이선스 및 Python 의존성 목록 참조 |
+| Pillow / NumPy / pypdf | 그래픽·음향 분석·문서 읽기 | 각 패키지에 포함된 라이선스 및 Python 의존성 목록 참조 |
+| tesserocr / Tesseract / tessdata_fast | PC 내부 한국어·영어 화면 글자 보조 인식 | [tesserocr](https://github.com/sirfz/tesserocr), [Tesseract](https://github.com/tesseract-ocr/tesseract), [언어 데이터](https://github.com/tesseract-ocr/tessdata_fast) |
+
+## 실행 도구와 모델
+
+- 모델과 실행 도구 바이너리를 Git 저장소에 포함하지 않습니다. 별도 설치 도구가 공식 배포처에서 내려받고 SHA-256을 확인합니다.
+- FFmpeg의 적용 라이선스는 실제 빌드 옵션에 따라 달라집니다. libx264 등을 포함한 빌드는 GPL 구성요소를 포함할 수 있습니다. FFmpeg를 별도로 재배포할 때는 해당 빌드의 고지와 정확한 대응 소스 제공 조건을 확인해야 합니다.
+- 글꼴은 각 PC의 시스템 글꼴을 사용합니다. Windows의 맑은 고딕이나 Mac 시스템 글꼴 파일을 이 저장소에 복제하지 않습니다.
+- 빌드된 웹 화면을 포함하는 배포 ZIP에는 React·React DOM·Scheduler·Lucide의 고지를 `licenses/web-ui/`에 함께 제공합니다. 자체 코드의 저작자 표시가 이들 외부 코드의 저작권 표시를 대체하지 않습니다.
+
+## 영상·사진·문서·음원
+
+- 사용자는 입력 자료와 영상 속 인물·로고·음원 등에 필요한 권한을 확인해야 합니다. 파일을 넣었다는 이유만으로 공개 사용 권한이 생기지 않습니다.
+- 참고 채널 영상, 기관 로고, 기관 원본 영상, 내부 문서와 민원 자료는 공개 예제에 포함하지 않습니다.
+- 로컬 시험 영상은 자체 일러스트와 이 PC에서 생성한 한국어 합성 음성으로 만들어졌으며 실제 정책·기관을 나타내지 않습니다. 로컬 시험 파일은 `private/` 아래에 보관하고 기본 공개 목록에서 제외합니다.
+- 예제 생성 스크립트는 본인의 PC에서 실행할 수 있습니다. 생성에 사용하는 시스템 음성·글꼴의 조건은 해당 시스템의 조건을 따릅니다.

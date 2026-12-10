@@ -1,0 +1,17 @@
+{
+  "name": "public-video-studio",
+  "version": "0.1.0",
+  "description": "실행 중인 로컬 공공영상 제작소의 프로젝트·제작·검수·내보내기를 Codex에서 다룹니다.",
+  "author": { "name": "강동엽" },
+  "repository": "https://github.com/KDYPOHO/public-video-studio",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "공공영상 제작소",
+    "shortDescription": "로컬 영상 제작·검수·내보내기",
+    "longDescription": "공공기관 안내 업무를 우선 설계한 로컬 영상 편집기를 누구나 Codex에서 사용할 수 있습니다. 별도로 설치·실행한 앱에 연결하며 한국어 자막과 최소 1080p 결과물의 사실·권한 검수를 안내합니다. 자동 게시하지 않습니다.",
+    "developerName": "강동엽",
+    "capabilities": [],
+    "defaultPrompt": "로컬 공공영상 제작소의 상태를 확인하고, 내가 선택한 프로젝트의 검수 항목을 정리해줘."
+  }
+}

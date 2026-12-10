@@ -1,0 +1,11 @@
+{
+  "name": "public-video-studio-local",
+  "interface": { "displayName": "공공영상 제작소 로컬 플러그인" },
+  "plugins": [
+    {
+      "name": "public-video-studio",
+      "source": { "source": "local", "path": "./plugins/public-video-studio" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }
+    }
+  ]
+}
