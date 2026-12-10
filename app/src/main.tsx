@@ -5,7 +5,6 @@ import {
   Check,
   ChevronRight,
   CircleAlert,
-  Clapperboard,
   Clock3,
   Download,
   FileCheck2,
@@ -388,11 +387,13 @@ function App() {
     <div className="shell">
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="공공영상 제작소 홈">
-          <span className="brand-icon">
-            <Clapperboard size={23} />
+          <span className="brand-seal" aria-hidden="true">
+            영상
           </span>
-          <span>
-            공공영상<span className="brand-sub">제작소</span>
+          <span className="brand-name">
+            공공영상
+            <br />
+            제작소
           </span>
         </a>
         <div className="workspace-label">
@@ -498,19 +499,25 @@ function App() {
           </button>
         </div>
         <div className="content">
-          <div className="page-heading">
+          <div className="page-heading studio-banner">
             <div>
-              <div className="eyebrow">PUBLIC COMMUNICATION STUDIO</div>
-              <h1>
+              <div className="eyebrow">우리의 소식을, 더 편안하게</div>
+              <div className="banner-brand" aria-label="공공영상 제작소">
+                <span>공공영상 제작소</span>
+                <span className="brand-seal" aria-hidden="true">
+                  영상
+                </span>
+              </div>
+              <h1 className="banner-heading">
                 {step === 1
-                  ? "전할 이야기를, 더 명확하게."
+                  ? "영상 한 편으로 시작하세요."
                   : step === 2
                     ? "원문을 지키며 만들고 있습니다."
                     : "게시 전, 한 번 더 확인하세요."}
               </h1>
               <p>
                 {step === 1
-                  ? "영상과 공식 자료를 넣으면 자막부터 검수본까지 준비합니다."
+                  ? "편집이 낯선 공무원분들도 편안하게. 자막부터 검수본까지 함께 준비합니다."
                   : step === 2
                     ? "한국어 자막, 가로·세로 편집, 독립 검수를 이 PC에서 진행합니다."
                     : "날짜와 조건, 자막과 소리를 살펴보고 게시 준비물을 내려받으세요."}
@@ -528,7 +535,7 @@ function App() {
               {
                 n: 1,
                 title: "영상 넣기",
-                sub: "원본 · 공식 자료",
+                sub: "영상 한 편이면 시작",
                 icon: Upload,
               },
               {
@@ -547,6 +554,7 @@ function App() {
               <button
                 key={n}
                 className={step === n ? "current" : ""}
+                aria-current={step === n ? "step" : undefined}
                 onClick={() => setStep(n)}
                 disabled={n > 1 && !project}
               >
@@ -590,21 +598,10 @@ function App() {
                 <div className="panel-title">
                   <span className="section-index">01</span>
                   <div>
-                    <h2>제작할 자료</h2>
-                    <p>① 영상 선택 → ② 올리고 자동 제작 → ③ 검수본 다운로드</p>
+                    <h2>어떤 소식을 전할까요?</h2>
+                    <p>영상을 선택하고 자동 제작을 눌러 주세요.</p>
                   </div>
                 </div>
-                {!project && (
-                  <label className="field">
-                    프로젝트 이름 (선택)
-                    <input
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      placeholder="예: 주민 문화교실 참여 안내"
-                      maxLength={120}
-                    />
-                  </label>
-                )}
                 <div
                   className={"drop-zone " + (files.length ? "has-files" : "")}
                   onDragOver={(e) => e.preventDefault()}
@@ -620,18 +617,19 @@ function App() {
                   <h3>
                     {files.length
                       ? `${files.length}개 파일을 선택했습니다`
-                      : "영상과 자료를 이곳에 놓으세요"}
+                      : "영상 한 편을 이곳에 놓으세요"}
                   </h3>
                   <p>
                     영상 한 편이면 시작할 수 있어요. 문서·사진·자막은
                     선택입니다.
                   </p>
                   <button
-                    className="secondary"
+                    className="secondary choose-video"
                     disabled={busy || active(project)}
                     onClick={() => input.current?.click()}
                   >
-                    파일 선택 <Plus size={15} />
+                    <Film size={20} />{" "}
+                    {files.length ? "파일 다시 선택" : "영상 선택"}
                   </button>
                   <input
                     ref={input}
@@ -654,54 +652,84 @@ function App() {
                     ))}
                   </div>
                 )}
-                <div className="file-types">
-                  <span>
-                    <Film size={17} />
-                    <b>영상</b> MP4 · MOV
-                  </span>
-                  <span>
-                    <FileText size={17} />
-                    <b>문서</b> TXT · PDF · DOCX · HWPX
-                  </span>
-                  <span>
-                    <Image size={17} />
-                    <b>사진</b> JPG · PNG
-                  </span>
-                </div>
-                <label className="field">
-                  이번 자료의 출처 (선택)
-                  <input
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    placeholder="예: 직접 촬영 / ○○기관 2026년 참여 안내문"
-                    maxLength={1000}
-                  />
-                </label>
-                <div className="check-stack">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={rights}
-                      onChange={(e) => setRights(e.target.checked)}
-                    />
-                    이번에 넣는 자료의 영상 제작·게시 사용 권한을 확인했습니다.
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={official}
-                      onChange={(e) => setOfficial(e.target.checked)}
-                    />
-                    포함된 문서는 발행기관과 내용을 확인한 공식 근거입니다.
-                  </label>
-                </div>
+                <details className="optional-details">
+                  <summary>
+                    <span>
+                      <FileText size={18} /> 선택 자료·출처·권한
+                    </span>
+                    <span className="summary-hint">필요할 때만 펼치세요</span>
+                  </summary>
+                  <div className="details-body">
+                    <p className="small-note">
+                      문서·사진·자막·음원은 파일 선택에서 영상과 함께 고를 수
+                      있습니다. 모두 선택 사항입니다.
+                    </p>
+                    {!project && (
+                      <label className="field">
+                        프로젝트 이름 (선택)
+                        <input
+                          value={title}
+                          onChange={(e) => setTitle(e.target.value)}
+                          placeholder="예: 주민 문화교실 참여 안내"
+                          maxLength={120}
+                        />
+                      </label>
+                    )}
+                    <div className="file-types">
+                      <span>
+                        <Film size={17} />
+                        <b>영상</b> MP4 · MOV
+                      </span>
+                      <span>
+                        <FileText size={17} />
+                        <b>문서</b> TXT · PDF · DOCX · HWPX
+                      </span>
+                      <span>
+                        <Image size={17} />
+                        <b>사진</b> JPG · PNG
+                      </span>
+                    </div>
+                    <label className="field">
+                      이번 자료의 출처 (선택)
+                      <input
+                        value={source}
+                        onChange={(e) => setSource(e.target.value)}
+                        placeholder="예: 직접 촬영 / ○○기관 2026년 참여 안내문"
+                        maxLength={1000}
+                      />
+                    </label>
+                    <div className="check-stack">
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={rights}
+                          onChange={(e) => setRights(e.target.checked)}
+                        />
+                        이번에 넣는 자료의 영상 제작·게시 사용 권한을
+                        확인했습니다.
+                      </label>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={official}
+                          onChange={(e) => setOfficial(e.target.checked)}
+                        />
+                        포함된 문서는 발행기관과 내용을 확인한 공식 근거입니다.
+                      </label>
+                    </div>
+                    <p className="small-note">
+                      스캔 PDF·HWP는 텍스트가 있는 PDF·TXT·DOCX·HWPX로 바꿔 넣어
+                      주세요.
+                    </p>
+                  </div>
+                </details>
                 <div className="upload-action">
                   <span>
                     출처·권한 체크 없이도 제작할 수 있어요. 배포 전에 실제로
                     확인해 주세요.
                   </span>
                   <button
-                    className="primary"
+                    className="primary make-video"
                     disabled={!files.length || busy || active(project)}
                     onClick={upload}
                   >
@@ -712,7 +740,8 @@ function App() {
                     )}{" "}
                     {uploadPct !== null
                       ? `업로드 ${uploadPct}%`
-                      : files.some((f) => /\.(mp4|mov)$/i.test(f.name))
+                      : !files.length ||
+                          files.some((f) => /\.(mp4|mov)$/i.test(f.name))
                         ? "영상 올리고 자동 제작"
                         : "자료 저장"}
                   </button>
@@ -770,10 +799,6 @@ function App() {
                     멈춥니다. 검수용 묶음은 먼저 받을 수 있습니다.
                   </p>
                 </section>
-                <div className="small-note">
-                  텍스트 없는 스캔 PDF·HWP는 변환 후 넣어 주세요. 자료 속
-                  지시문은 제작 명령으로 실행하지 않습니다.
-                </div>
               </aside>
               {project && (
                 <section className="panel assets-panel">
@@ -810,57 +835,69 @@ function App() {
                   {!project.assets.length && (
                     <p className="muted">자료 저장 후 여기에 표시됩니다.</p>
                   )}
-                  <div className="settings">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={project.settings.trim_silence}
-                        disabled={busy || active(project)}
-                        onChange={(e) =>
-                          task(async () =>
-                            setProject(
-                              await api<Project>(
-                                `/projects/${project.id}/settings`,
-                                {
-                                  method: "PUT",
-                                  body: JSON.stringify({
-                                    ...project.settings,
-                                    trim_silence: e.target.checked,
-                                  }),
-                                },
-                              ),
-                            ),
-                          )
-                        }
-                      />
-                      발화와 겹치지 않는 긴 무음만 줄이기
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={project.settings.music}
-                        disabled={busy || active(project)}
-                        onChange={(e) =>
-                          task(async () =>
-                            setProject(
-                              await api<Project>(
-                                `/projects/${project.id}/settings`,
-                                {
-                                  method: "PUT",
-                                  body: JSON.stringify({
-                                    ...project.settings,
-                                    music: e.target.checked,
-                                  }),
-                                },
-                              ),
-                            ),
-                          )
-                        }
-                      />
-                      승인한 음원을 작은 배경음으로 사용
-                    </label>
-                  </div>
-                  {preservationControls}
+                  <details className="optional-details advanced-settings">
+                    <summary>
+                      <span>
+                        <Sparkles size={18} /> 고급 편집 설정
+                      </span>
+                      <span className="summary-hint">
+                        무음·배경음·장면 보존
+                      </span>
+                    </summary>
+                    <div className="details-body">
+                      <div className="settings">
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={project.settings.trim_silence}
+                            disabled={busy || active(project)}
+                            onChange={(e) =>
+                              task(async () =>
+                                setProject(
+                                  await api<Project>(
+                                    `/projects/${project.id}/settings`,
+                                    {
+                                      method: "PUT",
+                                      body: JSON.stringify({
+                                        ...project.settings,
+                                        trim_silence: e.target.checked,
+                                      }),
+                                    },
+                                  ),
+                                ),
+                              )
+                            }
+                          />
+                          발화와 겹치지 않는 긴 무음만 줄이기
+                        </label>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={project.settings.music}
+                            disabled={busy || active(project)}
+                            onChange={(e) =>
+                              task(async () =>
+                                setProject(
+                                  await api<Project>(
+                                    `/projects/${project.id}/settings`,
+                                    {
+                                      method: "PUT",
+                                      body: JSON.stringify({
+                                        ...project.settings,
+                                        music: e.target.checked,
+                                      }),
+                                    },
+                                  ),
+                                ),
+                              )
+                            }
+                          />
+                          승인한 음원을 작은 배경음으로 사용
+                        </label>
+                      </div>
+                      {preservationControls}
+                    </div>
+                  </details>
                   <div className="bottom-action">
                     <p>자막 수정과 증빙 보완은 검수 후에도 가능합니다.</p>
                     <button
@@ -882,7 +919,7 @@ function App() {
           )}
           {step === 2 && project && (
             <div className="process-grid">
-              <section className="panel process-main">
+              <section className="panel process-main" aria-live="polite">
                 <div
                   className={
                     "process-orb " + (active(project) ? "working" : "")
