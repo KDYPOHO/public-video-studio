@@ -1,5 +1,7 @@
 import re
 
+CAPTION_LINE_CHARS = 18
+
 
 def issue(code, message, time=0, severity="warning", evidence=""):
     return {"code": code, "message": message, "time": round(float(time), 3), "severity": severity, "evidence": evidence}
@@ -75,7 +77,8 @@ def make_cues(segments, duration):
         start, end = max(0, seg["start"]), min(duration, seg["end"])
         if end <= start or not seg.get("text", "").strip():
             continue
-        chunks = semantic_chunks(seg["text"])
+        # Choose sequential lines before aligning words; ASS and SRT share these cues.
+        chunks = semantic_chunks(seg["text"], CAPTION_LINE_CHARS)
         total = sum(len(c.replace(" ", "")) for c in chunks)
         words = seg.get("words", [])
         aligned = "".join(w.get("text", "") for w in words).replace(" ", "")
@@ -113,7 +116,7 @@ def make_cues(segments, duration):
 def display_lines(text):
     # The narrower portrait layout fits 18 full-width glyphs with outline padding.
     # Explicit line breaks are preserved; ASS must never invent a third line.
-    return [chunk for line in text.splitlines() for chunk in semantic_chunks(line, 18)]
+    return [chunk for line in text.splitlines() for chunk in semantic_chunks(line, CAPTION_LINE_CHARS)]
 
 
 def validate(cues, duration):
@@ -132,7 +135,7 @@ def validate(cues, duration):
         if end - start < 0.7:
             issues.append(issue("caption_short", "자막 표시 시간이 0.7초보다 짧습니다.", start))
         lines = display_lines(c["text"])
-        if len(lines) > 2 or any(len(line) > 18 for line in lines):
+        if len(lines) > 2 or any(len(line) > CAPTION_LINE_CHARS for line in lines):
             issues.append(
                 issue(
                     "caption_length", "자막은 안전폭 안에서 최대 두 줄입니다. 문장을 나누어 주세요.", start, "blocker"
@@ -255,7 +258,7 @@ Dialogue: 1,0:00:00.00,9:59:59.00,Credit,,0,0,0,,강동엽
 """
     for c in cues:
         lines = display_lines(c["text"])
-        if len(lines) > 2 or any(len(line) > 18 for line in lines):
+        if len(lines) > 2 or any(len(line) > CAPTION_LINE_CHARS for line in lines):
             raise ValueError("자막은 안전폭 안에서 최대 두 줄이어야 합니다.")
         text = "\n".join(lines).replace("\\", "＼").replace("{", "｛").replace("}", "｝").replace("\n", "\\N")
         text = re.sub(r"(\d+(?:년|월|일|만 원|원|%))", r"{\\c&H9BDCFF&}\1{\\c&HFFFFFF&}", text)
