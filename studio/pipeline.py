@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -369,9 +370,15 @@ class Jobs:
             previous = json.loads(marker.read_text(encoding="utf-8")) if marker.is_file() else {}
             if not (previous.get("key") == render_key and target.is_file()):
                 temp = work / f"{orientation}.mp4"
-                media.render(source, temp, plan, orientation, cancel, info=info, music=music)
+                rendered = media.render(source, temp, plan, orientation, cancel, info=info, music=music)
                 os.replace(temp, target)
-                atomic_json(marker, {"key": render_key})
+                previous = {"key": render_key, "audio_peak_repairs": rendered.get("peak_repairs", [])}
+                atomic_json(marker, previous)
+            if previous.get("audio_peak_repairs"):
+                repair_log.append({
+                    "stage": "encoded_audio_peak", "orientation": orientation,
+                    "attempts": previous["audio_peak_repairs"],
+                })
             measurements[orientation] = {
                 "media": media.probe(target),
                 "loudness": cache_json(
@@ -573,18 +580,24 @@ class Jobs:
             )
         for orientation, measurement in measurements.items():
             audio = measurement["loudness"]
-            if not audio or str(audio.get("input_i")).lower() in {"-inf", "inf", "nan"}:
+            try:
+                integrated = float((audio or {}).get("input_i", "nan"))
+                true_peak = float((audio or {}).get("input_tp", "nan"))
+                measured = math.isfinite(integrated) and math.isfinite(true_peak)
+            except (TypeError, ValueError):
+                measured = False
+            if not measured:
                 report["issues"].append(
                     subtitles.issue("audio_unmeasured", f"{orientation}: 음량을 검증하지 못했습니다.", 0, "blocker")
                 )
             else:
-                if abs(float(audio["input_i"]) + 16) > 1:
+                if abs(integrated + 16) > 1:
                     report["issues"].append(
                         subtitles.issue(
                             "loudness", f"{orientation}: 음량 {audio['input_i']} LUFS, 목표 -16 LUFS와 차이가 있습니다."
                         )
                     )
-                if float(audio["input_tp"]) > -1.5:
+                if true_peak > -1.5:
                     report["issues"].append(
                         subtitles.issue(
                             "true_peak",

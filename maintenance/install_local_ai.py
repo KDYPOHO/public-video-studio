@@ -10,6 +10,7 @@ import shutil
 import stat
 import tarfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -102,14 +103,36 @@ def extract_safe(archive: Path, destination: Path):
 
 def download(url: str, target: Path, expected: str, size: int = 0):
     target.parent.mkdir(parents=True, exist_ok=True)
+
+    def preserve_invalid(path: Path):
+        # Keep evidence and any pre-existing file; repeated failures must not
+        # overwrite a quarantine created in the same second.
+        saved = path.with_name(path.name + f'.invalid-{time.time_ns()}')
+        suffix = 1
+        while saved.exists():
+            saved = path.with_name(path.name + f'.invalid-{time.time_ns()}-{suffix}')
+            suffix += 1
+        path.rename(saved)
+
     if target.exists():
         try:
             return verify_sha256(target, expected)
         except ValueError:
-            target.replace(target.with_name(target.name + f'.invalid-{int(time.time())}'))
+            preserve_invalid(target)
     partial = target.with_name(target.name + '.part')
     for attempt in range(4):
         try:
+            # The process may have stopped after the last byte, before rename.
+            # Validate first so that a complete cache works offline and never
+            # requests an invalid range starting at the resource's exact EOF.
+            if partial.exists():
+                try:
+                    digest = verify_sha256(partial, expected)
+                except ValueError:
+                    pass  # A genuine prefix is expected to have a different hash.
+                else:
+                    partial.replace(target)
+                    return digest
             offset = partial.stat().st_size if partial.exists() else 0
             headers = {'User-Agent': USER_AGENT}
             if offset:
@@ -118,14 +141,33 @@ def download(url: str, target: Path, expected: str, size: int = 0):
             with urllib.request.urlopen(request, timeout=120) as response:
                 append = offset > 0 and response.status == 206
                 with partial.open('ab' if append else 'wb') as out:
-                    shutil.copyfileobj(response, out, length=4 * 1024 * 1024)
+                    received = offset if append else 0
+                    total = size or (int(response.headers.get('Content-Length', 0)) + received)
+                    last_percent = -10
+                    while chunk := response.read(4 * 1024 * 1024):
+                        out.write(chunk)
+                        received += len(chunk)
+                        percent = min(100, int(received * 100 / total)) if total else 0
+                        if percent >= last_percent + 10:
+                            print(f'다운로드 {target.name}: {percent}% · {received // 1048576} MiB', flush=True)
+                            last_percent = percent
             if size and partial.stat().st_size != size:
+                if partial.stat().st_size > size:
+                    preserve_invalid(partial)
                 raise ValueError(f'incomplete download: {target.name}')
-            digest = verify_sha256(partial, expected)
+            try:
+                digest = verify_sha256(partial, expected)
+            except ValueError:
+                preserve_invalid(partial)
+                raise
             partial.replace(target)
             print(f'OK {target.name} ({target.stat().st_size // 1048576} MiB)', flush=True)
             return digest
-        except Exception:
+        except Exception as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code == 416 and partial.exists():
+                # This prefix cannot be resumed. Preserve it, then use a fresh
+                # request within the same four-attempt budget.
+                preserve_invalid(partial)
             if attempt == 3:
                 raise
             time.sleep(1 + attempt)

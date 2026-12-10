@@ -56,6 +56,14 @@ def semantic_chunks(text, max_chars=23):
     protected = re.sub(r"(\d+(?:[.,]\d+)?(?:만|억|천)?)\s+(원|명|세|개|개월|년|월|일|시|분|퍼센트|%)", bind, text)
     protected = re.sub(r"(\d+년)\s+(\d+월)", bind, protected)
     protected = re.sub(r"(\d+월)\s+(\d+일)", bind, protected)
+
+    def bind_phrase(match):
+        phrase = match.group()
+        # Keep common predicate/negation units together without creating new overflow.
+        return phrase.replace(" ", "\u00a0") if len(phrase) <= max_chars else phrase
+
+    for pattern in (r"\S+\s+수\s+(?:있|없)\S*", r"\S+기\s+바랍\S*", r"\S+지\s+(?:않|못)\S*"):
+        protected = re.sub(pattern, bind_phrase, protected)
     words = protected.split(" ")
     chunks, current = [], ""
     for word in words:

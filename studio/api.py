@@ -201,7 +201,7 @@ def create_app(project_root=None):
             "font_ready": media.font_path() is not None,
             "ocr_ready": ocr.ready(),
             "installation_guide": "docs/설치및사용.md",
-            "support": "Windows 검증 진행 · Apple Silicon Mac 미검증",
+            "support": "Windows 11 x64 전용",
         }
 
     @app.get("/api/projects")

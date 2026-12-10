@@ -1,14 +1,73 @@
 """Build an owned, explicitly fictional Korean integration fixture; no real institution assets."""
 from pathlib import Path
+import argparse
 import json
+import os
+import platform
 import subprocess
+import sys
 import wave
 
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'private/fixtures'
+NARRATION = [
+    '이 영상은 공공영상 제작소의 기능을 확인하기 위한 가상 안내입니다.',
+    '시민 안전 교육 신청은 2026년 12월 10일부터 12월 20일까지입니다.',
+    '대상은 만 19세 이상 주민이며, 참가비는 무료입니다.',
+    '온라인 신청이 어려운 분은 방문 신청을 이용할 수 있습니다.',
+    '다만 정원이 마감된 경우에는 추가 접수가 불가능합니다.',
+]
+
+# Constant script: narration and paths are passed as data, never interpolated into code.
+VOICE_SCRIPT = r'''
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Speech
+$speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
+try {
+    $voice = $speaker.GetInstalledVoices() | Where-Object {
+        $_.Enabled -and $_.VoiceInfo.Culture.Name -eq 'ko-KR'
+    } | Select-Object -First 1
+    if (-not $voice) { throw 'KOREAN_VOICE_MISSING' }
+    $speaker.SelectVoice($voice.VoiceInfo.Name)
+    $speaker.Rate = 0
+    $speaker.Volume = 100
+    $folder = $env:STUDIO_EXAMPLE_OUTPUT
+    $lines = Get-Content -LiteralPath (Join-Path $folder 'narration.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $speaker.SetOutputToWaveFile((Join-Path $folder ('voice-' + $i + '.wav')))
+        $speaker.Speak([string]$lines[$i])
+        $speaker.SetOutputToNull()
+    }
+} finally { $speaker.Dispose() }
+'''
+
+
+def prepare_example(output, root=ROOT):
+    if platform.system() != 'Windows':
+        raise ValueError('이 예제는 Windows 11 x64용입니다.')
+    private = (root / 'private').resolve()
+    output = output.resolve()
+    if output == private or not output.is_relative_to(private):
+        raise ValueError('예제 저장 위치는 프로젝트의 private 폴더 안이어야 합니다.')
+    if output.exists():
+        raise ValueError('저장 폴더가 이미 있습니다. 원본 보호를 위해 새 --output 이름을 지정하세요.')
+    output.mkdir(parents=True)
+    (output / 'narration.json').write_text(json.dumps(NARRATION, ensure_ascii=False, indent=2), encoding='utf-8')
+    result = subprocess.run(
+        ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', VOICE_SCRIPT],
+        env={**os.environ, 'STUDIO_EXAMPLE_OUTPUT': str(output)}, capture_output=True, timeout=120,
+    )
+    if result.returncode:
+        if b'KOREAN_VOICE_MISSING' in result.stderr:
+            raise ValueError(
+                'Windows 한국어 음성 합성 도구가 없습니다. Windows 설정의 언어 옵션에서 한국어 음성 기능을 '
+                '설치한 뒤 새 --output 폴더로 다시 실행하세요. 온라인 음성 서비스로 대체하지 않습니다.'
+            )
+        (output / 'voice-error.log').write_bytes(result.stderr)
+        raise ValueError(f'Windows 음성 생성에 실패했습니다. 확인: {output / "voice-error.log"}')
+    return output
 
 
 def stamp(seconds):
@@ -16,8 +75,11 @@ def stamp(seconds):
     return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='외부 영상 없이 로컬 한국어 합성 음성·자체 일러스트 예제를 생성합니다.')
+    parser.add_argument('--output', type=Path, default=ROOT / 'private/demo-fixture', help='새 private 하위 폴더')
+    args = parser.parse_args(argv)
+    OUT = prepare_example(args.output)
     font = 'C:/Windows/Fonts/malgun.ttf'
     image = Image.new('RGB', (1920, 1080), '#e6f2f5')
     draw = ImageDraw.Draw(image)
@@ -95,4 +157,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+        print(f'예제 생성을 멈췄습니다: {error}', file=sys.stderr)
+        raise SystemExit(1)

@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -125,8 +126,8 @@ def loudness(source, cancel):
     return json.loads(objects[-1]) if objects else {}
 
 
-def norm_filter(measurement):
-    base = "loudnorm=I=-16:TP=-1.5:LRA=11"
+def norm_filter(measurement, true_peak=-1.5):
+    base = f"loudnorm=I=-16:TP={true_peak}:LRA=11"
     keys = {
         "input_i": "measured_I",
         "input_tp": "measured_TP",
@@ -187,6 +188,46 @@ def audio_graph(segments, mono=False):
     inputs = "".join(f"[a{i}]" for i in range(len(segments)))
     graph.append(f"{inputs}concat=n={len(segments)}:v=0:a=1" + (",pan=stereo|c0=c0|c1=c0" if mono else "") + "[audio]")
     return graph
+
+
+def repair_encoded_peak(target, wav, measurement, duration, music, work, cancel):
+    """Correct codec overshoot from the PCM master; copy the already encoded video."""
+    encoded = loudness(target, cancel)
+    repairs, peak_target = [], -1.5
+    for attempt in range(1, 3):
+        try:
+            peak = float(encoded.get("input_tp", "nan"))
+        except (TypeError, ValueError):
+            break
+        if not math.isfinite(peak) or peak <= -1.5:
+            break  # Unmeasurable audio is still rejected by the independent pipeline review.
+        peak_target = max(-9.0, peak_target - (peak + 1.5) - 0.2)
+        args = [ffmpeg(), "-y", "-hide_banner", "-i", target, "-i", wav]
+        if music:
+            args += ["-stream_loop", "-1", "-i", music]
+            graph = (
+                f"[2:a]atrim=duration={duration},volume=0.06[bgm];"
+                "[1:a][bgm]amix=inputs=2:duration=first:normalize=0[mixed];"
+                f"[mixed]{norm_filter({}, peak_target)},aresample=48000[outaudio]"
+            )
+        else:
+            graph = f"[1:a]{norm_filter(measurement, peak_target)},aresample=48000[outaudio]"
+        script = work / "peak-repair.txt"
+        script.write_text(graph, encoding="utf-8")
+        corrected = work / "peak-corrected.mp4"
+        args += [
+            "-/filter_complex", script, "-map", "0:v:0", "-map", "[outaudio]",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+            "-t", str(duration), "-movflags", "+faststart", corrected,
+        ]
+        run(args, cancel)
+        encoded = loudness(corrected, cancel)
+        os.replace(corrected, target)
+        repairs.append({
+            "attempt": attempt, "before_tp": peak, "normalization_tp": round(peak_target, 3),
+            "after_tp": encoded.get("input_tp"), "source": "trimmed_pcm", "video": "stream_copy",
+        })
+    return {"encoded_audio_measurement": encoded, "peak_repairs": repairs}
 
 
 def render(source, target, plan, orientation, cancel, info=None, music=None):
@@ -328,10 +369,11 @@ def render(source, target, plan, orientation, cancel, info=None, music=None):
         ]
         try:
             run(args, cancel)
+            encoded = repair_encoded_peak(target, wav, measurement, plan["duration"], music, work, cancel)
         except BaseException:
             target.unlink(missing_ok=True)
             raise
-    return {"audio_measurement": measurement, "two_pass": not bool(music)}
+    return {"audio_measurement": measurement, "two_pass": not bool(music), **encoded}
 
 
 def cover(source, target, cancel):
