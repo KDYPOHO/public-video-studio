@@ -94,14 +94,15 @@ def test_real_child_command_receives_utf8_root_and_failure_is_clear(tmp_path):
         setup.run_command([sys.executable, "-c", "raise SystemExit(7)"], root)
 
 
-def test_mac_preflight_reports_missing_tools(monkeypatch):
+@pytest.mark.parametrize("system", ["Darwin", "Linux"])
+def test_unsupported_platform_stops_before_installing(tmp_path, monkeypatch, system):
     setup = setup_module_api()
-    monkeypatch.setattr(setup.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(setup.platform, "system", lambda: system)
     monkeypatch.setattr(setup.platform, "machine", lambda: "arm64")
-    monkeypatch.setattr(setup.platform, "mac_ver", lambda: ("15.0", (), ""))
-    monkeypatch.setattr(setup.shutil, "which", lambda name: None)
-    with pytest.raises(setup.SetupError, match="brew"):
-        setup.platform_preflight()
+    monkeypatch.setattr(setup, "run_command", lambda *args: pytest.fail("Unsupported OS must not install"))
+    with pytest.raises(setup.SetupError, match="Windows 11 x64"):
+        setup.install(tmp_path)
+    assert not list(tmp_path.iterdir())
 
 
 def test_source_checkout_builds_with_node_from_root(tmp_path, monkeypatch):
