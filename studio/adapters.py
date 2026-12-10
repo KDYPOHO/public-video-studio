@@ -18,6 +18,14 @@ from .media import Cancelled, run
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def runtime_backend():
+    try:
+        installed = json.loads((ROOT / "runtime/installation.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "auto"
+    return installed.get("backend", "auto") if isinstance(installed, dict) else "auto"
+
+
 def binary(folder, name):
     candidates = list((ROOT / "runtime" / folder).rglob(name + (".exe" if os.name == "nt" else "")))
     return str(candidates[0]) if candidates else shutil.which(name)
@@ -105,11 +113,13 @@ def transcribe(wav, prefix, cancel, log):
     ]
     if "-sow" in help_text:
         args += ["-sow"]
+    if runtime_backend() == "cpu" and "-ng" in help_text:
+        args += ["-ng"]
     try:
         output = run(args, cancel, cwd=ROOT)
         log("whisper.cpp 한국어 전사 완료", output[-600:])
     except RuntimeError as error:
-        if "-ng" not in help_text:
+        if "-ng" not in help_text or "-ng" in args:
             raise
         log("GPU 전사 실패 · CPU로 한 번 재시도", str(error)[-600:])
         run(args + ["-ng"], cancel, cwd=ROOT)
@@ -201,7 +211,8 @@ class LocalLLM:
         if "--chat-template-kwargs" in help_text:
             base += ["--chat-template-kwargs", '{"enable_thinking":false}']
         try:
-            for gpu in ["99", "0"]:
+            cpu_only = runtime_backend() == "cpu"
+            for gpu in (["0"] if cpu_only else ["99", "0"]):
                 self.handle = (self.work / "llama.log").open("w", encoding="utf-8")
                 self.process = subprocess.Popen(
                     base + ["-ngl", gpu],
@@ -224,7 +235,7 @@ class LocalLLM:
                             headers={"Authorization": "Bearer " + self.key},
                         )
                         if response.status_code == 200:
-                            self.log("로컬 언어 모델 준비", "GPU 가속" if gpu == "99" else "CPU 대체 실행")
+                            self.log("로컬 언어 모델 준비", "GPU 우선 실행" if gpu == "99" else "CPU 실행")
                             threading.Thread(target=self._watch_cancel, daemon=True).start()
                             return self
                     except httpx.HTTPError:
@@ -278,22 +289,29 @@ class LocalLLM:
             },
         }
         chunks = []
-        with httpx.Client(trust_env=False, timeout=httpx.Timeout(300, connect=10, read=10)) as client:
-            with client.stream(
-                "POST", self.url + "/v1/chat/completions", json=body, headers={"Authorization": "Bearer " + self.key}
-            ) as response:
-                if not response.is_success:
-                    response.read()
-                    raise RuntimeError(f"로컬 AI 요청 오류 {response.status_code}: {response.text[:1800]}")
-                for line in response.iter_lines():
-                    if self.cancel.is_set():
-                        self._stop()
-                        raise Cancelled("AI 판단을 취소했습니다.")
-                    if line.startswith("data: ") and line[6:] != "[DONE]":
-                        obj = json.loads(line[6:])
-                        choices = obj.get("choices", [])
-                        if choices:
-                            chunks.append(choices[0].get("delta", {}).get("content") or "")
+        try:
+            # CPU prompt evaluation can exceed ten seconds before the first SSE token.
+            # The cancellation watcher terminates our server to interrupt this longer read.
+            with httpx.Client(trust_env=False, timeout=httpx.Timeout(300, connect=10, read=300)) as client:
+                with client.stream(
+                    "POST", self.url + "/v1/chat/completions", json=body, headers={"Authorization": "Bearer " + self.key}
+                ) as response:
+                    if not response.is_success:
+                        response.read()
+                        raise RuntimeError(f"로컬 AI 요청 오류 {response.status_code}: {response.text[:1800]}")
+                    for line in response.iter_lines():
+                        if self.cancel.is_set():
+                            self._stop()
+                            raise Cancelled("AI 판단을 취소했습니다.")
+                        if line.startswith("data: ") and line[6:] != "[DONE]":
+                            obj = json.loads(line[6:])
+                            choices = obj.get("choices", [])
+                            if choices:
+                                chunks.append(choices[0].get("delta", {}).get("content") or "")
+        except httpx.HTTPError as error:
+            if self.cancel.is_set():
+                raise Cancelled("AI 판단을 취소했습니다.") from error
+            raise
         value = json.loads(re.sub(r"<think>[\s\S]*?</think>", "", "".join(chunks)).strip())
         import jsonschema
 
