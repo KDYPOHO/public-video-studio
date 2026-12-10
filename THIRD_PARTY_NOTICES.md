@@ -20,7 +20,7 @@
 - 모델과 실행 도구 바이너리를 Git 저장소에 포함하지 않습니다. 별도 설치 도구가 공식 배포처에서 내려받고 SHA-256을 확인합니다.
 - Windows 앱 ZIP에는 공식 Python 임베디드 배포와 고정된 Python wheel 패키지를 포함합니다. Python LICENSE.txt, 각 패키지의 dist-info 라이선스 파일, portable-build.json의 정확한 버전·다운로드 출처를 함께 제공합니다. FFmpeg 바이너리는 앱 ZIP에 넣지 않고 첫 실행 시 공식 imageio-ffmpeg wheel에서 자동 다운로드·검증합니다.
 - FFmpeg의 적용 라이선스는 실제 빌드 옵션에 따라 달라집니다. libx264 등을 포함한 빌드는 GPL 구성요소를 포함할 수 있습니다. FFmpeg를 별도로 재배포할 때는 해당 빌드의 고지와 정확한 대응 소스 제공 조건을 확인해야 합니다.
-- 영상의 글꼴은 각 PC의 시스템 글꼴을 사용합니다. Windows의 맑은 고딕 파일을 이 저장소에 복제하지 않습니다. 편집 화면의 브랜드 제목은 East Sea Dokdo를 줄인 StudioBrush-Brand.woff2를 사용하며 `app/public/brand/fonts/OFL.txt`에 SIL OFL을 함께 제공합니다.
+- 영상의 글꼴은 각 PC의 시스템 글꼴을 사용합니다. Windows의 맑은 고딕 파일을 이 저장소에 복제하지 않습니다. 편집 화면의 브랜드 제목은 East Sea Dokdo를 줄인 StudioBrush-Brand.woff2를 사용하며 `app/public/assets/brand/fonts/OFL.txt`에 SIL OFL을 함께 제공합니다.
 - 빌드된 웹 화면을 포함하는 배포 ZIP에는 React·React DOM·Scheduler·Lucide의 고지를 `licenses/web-ui/`에 함께 제공합니다. 자체 코드의 저작자 표시가 이들 외부 코드의 저작권 표시를 대체하지 않습니다.
 
 ## 영상·사진·문서·음원
