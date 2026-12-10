@@ -76,7 +76,7 @@ def main(argv=None):
         else:
             unpack_wheel(path, python / 'Lib/site-packages')
     (python / 'python313._pth').write_text(
-        'python313.zip\n.\n../..\nLib/site-packages\nimport site\n', encoding='utf-8'
+        'python313.zip\n.\n..\\..\nLib\\site-packages\nimport site\n', encoding='utf-8'
     )
     compiler = Path(os.environ['SystemRoot']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     if not compiler.is_file():
