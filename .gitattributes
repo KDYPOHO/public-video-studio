@@ -4,3 +4,5 @@
 *.png binary
 *.jpg binary
 *.mp4 binary
+# Preserve the official license text byte-for-byte, including upstream spacing.
+site/assets/fonts/OFL.txt -whitespace
