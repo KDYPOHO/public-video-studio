@@ -683,3 +683,48 @@
     animation: none;
   }
 }
+
+/* Keep the public guide readable, including on narrow institutional displays. */
+.landscape-site #main p:not(.eyebrow),
+.landscape-site .site-footer p,
+.landscape-site .requirements > div,
+.landscape-site .faq-list details > p {
+  font-size: 1rem;
+  line-height: 1.85;
+}
+.landscape-site nav,
+.landscape-site .button,
+.landscape-site .text-link,
+.landscape-site .small-tag,
+.landscape-site .eyebrow,
+.landscape-site .copy-button,
+.landscape-site .motion-toggle,
+.landscape-site .footer-links,
+.landscape-site .faq-list summary {
+  font-size: 0.875rem;
+}
+.landscape-site #main .river-hero-description:not(.eyebrow) {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+.landscape-site .install-doc {
+  width: fit-content;
+  max-width: 100%;
+}
+.landscape-site .code-card pre,
+.landscape-site .code-card code {
+  font-size: 0.875rem;
+}
+.landscape-site .requirements > div {
+  grid-template-columns: 100px 1fr;
+}
+@media (max-width: 850px) {
+  .landscape-site .install-intro {
+    display: block;
+  }
+  .landscape-site .requirements {
+    margin-top: 30px;
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
