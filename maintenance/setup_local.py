@@ -66,20 +66,8 @@ def platform_preflight():
     if system == "Windows":
         if machine not in {"amd64", "x86_64"} or sys.maxsize <= 2**32:
             raise SetupError("이 설치 파일은 Windows x64용입니다. ARM Windows는 아직 지원하지 않습니다.")
-    elif system == "Darwin":
-        if machine != "arm64":
-            raise SetupError("Mac은 Apple Silicon용입니다. Intel Mac·Rosetta 터미널에서는 설치를 멈춥니다.")
-        if int(platform.mac_ver()[0].split(".")[0] or 0) < 15:
-            raise SetupError("Mac 설치 대상은 macOS 15 이상입니다. 운영체제 버전을 확인하세요.")
-        if not shutil.which("brew"):
-            raise SetupError(
-                "Homebrew가 필요합니다. https://brew.sh 에서 설치 안내를 확인한 뒤\n"
-                "터미널에서 brew install python@3.12 whisper-cpp 를 실행하세요."
-            )
-        if not shutil.which("whisper-cli"):
-            raise SetupError("음성 도구가 필요합니다. 터미널에서 brew install whisper-cpp 를 실행한 뒤 다시 여세요.")
     else:
-        raise SetupError("설치 도우미는 Windows x64와 Apple Silicon macOS 15 이상용입니다.")
+        raise SetupError("공공영상 제작소는 Windows 11 x64용입니다. 이 운영체제는 지원하지 않습니다.")
 
 
 def choose_cpu(force=False):
@@ -153,7 +141,7 @@ def install(root=ROOT, force_cpu=False, check=False):
     platform_preflight()
     npm = frontend_tools(root)
     cpu = choose_cpu(force_cpu)
-    backend = "CPU (속도는 느릴 수 있습니다)" if cpu else ("NVIDIA CUDA 12.4" if os.name == "nt" else "Apple Metal")
+    backend = "CPU (속도는 느릴 수 있습니다)" if cpu else "NVIDIA CUDA 12.4"
     print(f"공공영상 제작소 0.1 · 처음 설치\nPython {platform.python_version()} · {backend}", flush=True)
     print(
         "처음 한 번 모델 약 3GB와 실행 도구를 다운로드합니다. 인터넷과 충분한 저장 공간이 필요합니다.\n"
@@ -218,7 +206,7 @@ def install(root=ROOT, force_cpu=False, check=False):
         run_command(command, root)
         stage("설치 완료")
         print(
-            "\nWindows: 실행.cmd를 두 번 누르세요.\nMac: 이 폴더의 터미널에서 ./start.sh 를 실행하세요.\n"
+            "\n실행.cmd를 두 번 누르세요.\n"
             "화면에서 ① 영상 선택 → ② 올리고 자동 제작 → ③ 검수본 다운로드 순서로 사용합니다.",
             flush=True,
         )
