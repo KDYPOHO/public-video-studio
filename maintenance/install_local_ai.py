@@ -19,29 +19,25 @@ ROOT = Path(__file__).resolve().parents[1]
 USER_AGENT = 'PublicVideoStudio/0.1 (local setup)'
 WHISPER_TAG = 'b5907'
 LLAMA_TAG = 'b13132'
+OCR_COMMIT = '87416418657359cb625c412a48b6e1d6d41c29bd'
+OCR_FILES = {
+    'kor': {'sha256': '6b85e11d9bbf07863b97b3523b1b112844c43e713df8b66418a081fd1060b3b2', 'size': 1677415},
+    'eng': {'sha256': '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2', 'size': 4113088},
+}
 
 
 def install_ocr():
-    """Fetch only official language data, verifying Git's content hash before use."""
+    """Verify pinned official data without depending on shared GitHub API quotas."""
     repo = 'tesseract-ocr/tessdata_fast'
-    commit = fetch_json(f'https://api.github.com/repos/{repo}/commits/main')['sha']
     target = ROOT / 'models/tessdata'
     target.mkdir(parents=True, exist_ok=True)
     records = []
-    for language in ('kor', 'eng'):
+    for language, metadata in OCR_FILES.items():
         name = f'{language}.traineddata'
-        metadata = fetch_json(f'https://api.github.com/repos/{repo}/contents/{name}?ref={commit}')
-        request = urllib.request.Request(metadata['download_url'], headers={'User-Agent': USER_AGENT})
-        with urllib.request.urlopen(request, timeout=90) as response:
-            data = response.read()
-        git_hash = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
-        if git_hash != metadata['sha']:
-            raise ValueError(f'checksum mismatch: {name}')
-        partial = target / (name + '.part')
-        partial.write_bytes(data)
-        partial.replace(target / name)
-        records.append({'name': name, 'url': metadata['download_url'], 'commit': commit,
-                        'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)})
+        url = f'https://raw.githubusercontent.com/{repo}/{OCR_COMMIT}/{name}'
+        digest = download(url, target / name, metadata['sha256'], metadata['size'])
+        records.append({'name': name, 'url': url, 'commit': OCR_COMMIT,
+                        'sha256': digest, 'size': (target / name).stat().st_size})
         print(f'OK OCR {name}', flush=True)
     record_path = ROOT / 'runtime/ocr-languages.json'
     record_path.parent.mkdir(parents=True, exist_ok=True)
