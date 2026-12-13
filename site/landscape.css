@@ -1,0 +1,730 @@
+@font-face {
+  font-family: "Studio Brush";
+  src: url("./assets/fonts/StudioBrush-Brand.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ink: #263c3e;
+  --text: #536062;
+  --muted: #6a7473;
+  --red: #a94336;
+  --paper: #faf8f3;
+  --tint: #f0eee7;
+  --line: #deded4;
+}
+
+/* The landscape belongs to this project; all type remains readable HTML. */
+.landscape-site .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  backdrop-filter: none;
+}
+.landscape-site .header-inner {
+  display: flex;
+  min-height: 100px;
+}
+.landscape-site .brand-brush {
+  gap: 10px;
+  font-family: "Studio Brush", "Malgun Gothic", sans-serif;
+  font-size: 35px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.brand-seal {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 29px;
+  border: 1px solid #e6a79a;
+  background: #993d31;
+  color: #fff4e3;
+  font-size: 22px;
+  transform: rotate(-3deg);
+}
+.landscape-site .site-header nav {
+  gap: 26px;
+  margin-top: 0;
+}
+.landscape-site .site-header nav a {
+  color: #fff;
+  font-size: 12px;
+}
+.landscape-site .site-header .nav-github {
+  border-color: #ffffff66;
+}
+.river-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 760px;
+  min-height: max(760px, 100svh);
+  color: #fff;
+  overflow: hidden;
+  background: #283d43;
+}
+.hero-landscape,
+.hero-shade,
+.hero-poster,
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-landscape {
+  z-index: -1;
+}
+.hero-poster,
+.hero-video {
+  object-fit: cover;
+  object-position: center;
+}
+.hero-shade {
+  background: linear-gradient(
+    180deg,
+    #0f262e80 0%,
+    #172e3540 25%,
+    #0a20294d 55%,
+    #0c242cdc 100%
+  );
+}
+.river-hero-copy {
+  text-align: center;
+  padding-block: 152px 170px;
+}
+.hero-kicker {
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: #f7eee1;
+}
+.brush-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin: 13px 0 21px;
+  font-family: "Studio Brush", "Malgun Gothic", sans-serif;
+  font-weight: 400;
+  font-size: clamp(82px, 10.5vw, 152px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-shadow: 0 3px 25px #11282c66;
+}
+.hero-seal {
+  flex: none;
+  display: block;
+  padding: 5px 6px 8px;
+  background: #9e3e31;
+  outline: 1px solid #edc0a6;
+  outline-offset: -5px;
+  border-radius: 2px;
+  color: #ffeed8;
+  font-size: 36px;
+  line-height: 0.9;
+  transform: rotate(-5deg);
+  text-shadow: none;
+}
+.brush-title .brush-name,
+.brush-title .brush-name > span {
+  color: #fff8e9;
+  text-shadow: 0 3px 24px #10272dcc;
+}
+.river-hero-description {
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: -0.02em;
+}
+.river-hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  margin-top: 34px;
+}
+.landscape-site .hero-start {
+  color: #263c3e;
+  background: #fffaf0;
+  border: 1px solid #fffaf0;
+  padding-inline: 28px;
+  border-radius: 2px;
+}
+.hero-start:hover {
+  background: #fff;
+}
+.hero-download {
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff70;
+  padding-block: 10px;
+}
+.hero-download span {
+  margin-left: 15px;
+}
+.river-hero-note {
+  margin-top: 25px;
+  color: #ebe8de;
+  font-size: 11px;
+  letter-spacing: 0.035em;
+}
+.hero-bottom {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.scroll-cue {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.scroll-cue span {
+  margin-right: 13px;
+  font-size: 24px;
+  vertical-align: middle;
+}
+.hero-media-note {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 10px;
+  color: #f2eee5;
+}
+.motion-toggle {
+  border: 1px solid #ffffff80;
+  border-radius: 2px;
+  background: #102a3266;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 11px;
+  min-height: 38px;
+}
+.motion-toggle:disabled {
+  cursor: default;
+  opacity: 1;
+  color: #e0e2df;
+}
+.river-hero a:focus-visible,
+.river-hero button:focus-visible,
+.site-header a:focus-visible {
+  outline-color: #fff4c8;
+}
+.about-section,
+.developer-section {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 100px;
+}
+.about-section h2,
+.story-copy h2,
+.developer-section h2 {
+  font-size: clamp(30px, 3vw, 43px);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.about-text {
+  max-width: 530px;
+}
+.about-text p {
+  margin-bottom: 23px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.95;
+}
+.about-text .about-lead {
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+.about-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-top: 7px;
+}
+.about-keywords span {
+  color: var(--red);
+  font-size: 11px;
+}
+.story-section {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: #ebe9df;
+}
+.story-landscape {
+  position: relative;
+  min-height: 550px;
+  overflow: hidden;
+}
+.story-landscape img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+}
+.story-landscape span {
+  position: absolute;
+  bottom: 20px;
+  left: 26px;
+  color: #fff;
+  background: #162c3699;
+  padding: 3px 9px;
+  font-size: 10px;
+}
+.story-copy {
+  padding: 86px clamp(40px, 7vw, 130px);
+}
+.story-copy h2 {
+  margin-bottom: 27px;
+}
+.story-copy > p:not(.eyebrow) {
+  margin-bottom: 22px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.95;
+}
+.story-copy .text-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+.landscape-site .principles-band {
+  background: #e4e7df;
+  border-color: #d8ddd3;
+}
+.landscape-site .feature-section {
+  background: #eef0e9;
+}
+.landscape-site .support-section {
+  background: #f0eee7;
+}
+.landscape-site .support-card {
+  background: #faf8f3;
+}
+.landscape-site .closing-section {
+  background: #263e3d;
+}
+.landscape-site .closing-section .eyebrow {
+  color: #d3d9c9;
+}
+.landscape-site .section-heading h2 {
+  font-weight: 600;
+}
+.developer-section {
+  border-top: 1px solid var(--line);
+}
+.developer-card {
+  padding-left: 42px;
+  border-left: 1px solid var(--line);
+}
+.developer-signature {
+  display: block;
+  font-family: "Studio Brush", "Malgun Gothic", sans-serif;
+  font-size: 68px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.developer-role {
+  display: block;
+  color: var(--red);
+  font-size: 11px;
+  margin-bottom: 27px;
+}
+.developer-card p {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.95;
+  margin-bottom: 20px;
+}
+.developer-card .text-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+.privacy-section {
+  background: #e9ede7;
+}
+.privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+.privacy-grid article {
+  border-top: 1px solid #bcc8bc;
+  padding-top: 23px;
+}
+.privacy-index {
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.05em;
+}
+.privacy-grid h3 {
+  font-size: 17px;
+  margin: 15px 0 20px;
+}
+.privacy-grid p {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.95;
+  margin-bottom: 16px;
+}
+.privacy-grid a {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.privacy-footnote {
+  margin-top: 46px;
+  padding-top: 22px;
+  border-top: 1px solid #cbd4c8;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+/* The default installation path is a short sequence, with commands kept optional. */
+.beginner-install {
+  min-width: 0;
+}
+.python-preparation {
+  margin-top: 30px;
+  padding: 23px;
+  border: 1px solid var(--line);
+  background: #f0eee7;
+}
+.python-preparation h3 {
+  margin: 13px 0;
+  font-size: 17px;
+}
+.python-preparation p {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text);
+}
+.python-preparation a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.beginner-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.beginner-steps li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.beginner-steps li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.beginner-number {
+  font-family: var(--mono);
+  color: var(--red);
+  font-size: 13px;
+  padding-top: 3px;
+}
+.beginner-steps h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.beginner-steps p {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.95;
+}
+.beginner-steps code,
+.beginner-mac code {
+  font-size: 0.95em;
+  color: var(--ink);
+}
+.beginner-mac,
+.advanced-install {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+.beginner-mac > summary,
+.advanced-install > summary {
+  padding: 19px 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+.beginner-mac > div {
+  padding: 0 0 16px;
+}
+.beginner-mac p,
+.advanced-note {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.9;
+  margin-bottom: 15px;
+}
+.advanced-install .install-commands {
+  padding-top: 5px;
+}
+.landscape-site .site-footer {
+  gap: 35px;
+}
+.landscape-site .footer-links {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1600px) {
+  .river-hero {
+    min-height: 900px;
+  }
+}
+@media (max-width: 1100px) {
+  .landscape-site .site-header nav {
+    gap: 17px;
+  }
+  .landscape-site .brand-brush {
+    font-size: 31px;
+  }
+  .about-section,
+  .developer-section {
+    gap: 55px;
+  }
+  .story-copy {
+    padding: 65px 40px;
+  }
+  .privacy-grid {
+    gap: 25px;
+  }
+}
+@media (max-width: 850px) {
+  .landscape-site .header-inner {
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    padding-block: 24px;
+  }
+  .landscape-site .site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 24px;
+  }
+  .river-hero {
+    min-height: 780px;
+    min-height: max(780px, 100svh);
+  }
+  .river-hero-copy {
+    padding-top: 200px;
+  }
+  .brush-title {
+    font-size: 108px;
+    gap: 15px;
+  }
+  .hero-media-note {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .about-section,
+  .developer-section {
+    gap: 40px;
+    grid-template-columns: 1fr;
+  }
+  .about-text {
+    max-width: 650px;
+  }
+  .story-section {
+    grid-template-columns: 1fr;
+  }
+  .story-landscape {
+    min-height: 360px;
+  }
+  .story-copy {
+    padding: 65px 40px;
+  }
+  .privacy-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .developer-card {
+    padding-left: 30px;
+    max-width: 650px;
+  }
+}
+@media (max-width: 620px) {
+  .landscape-site .header-inner {
+    gap: 18px;
+    padding-top: 25px;
+  }
+  .landscape-site .site-header nav {
+    gap: 12px 17px;
+  }
+  .landscape-site .site-header nav a {
+    font-size: 10px;
+  }
+  .landscape-site .site-header .nav-github {
+    padding: 0;
+    border: 0;
+  }
+  .river-hero {
+    min-height: 760px;
+    min-height: max(760px, 100svh);
+  }
+  .river-hero-copy {
+    padding-block: 175px 190px;
+  }
+  .hero-kicker {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+  .brush-title {
+    font-size: clamp(65px, 17vw, 105px);
+    gap: 8px;
+    margin: 23px 0;
+  }
+  .brush-name {
+    max-width: 300px;
+    line-height: 0.95;
+  }
+  .brush-name > span {
+    display: block;
+  }
+  .hero-seal {
+    font-size: 29px;
+    align-self: flex-start;
+    margin-top: 12px;
+    padding-inline: 5px;
+  }
+  .river-hero-description {
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .river-hero-actions {
+    gap: 20px;
+    margin-top: 28px;
+  }
+  .landscape-site .hero-start {
+    min-height: 46px;
+    padding: 11px 17px;
+    font-size: 12px;
+  }
+  .hero-download {
+    font-size: 11px;
+  }
+  .hero-download span {
+    margin-left: 7px;
+  }
+  .river-hero-note {
+    font-size: 9px;
+    margin-top: 20px;
+  }
+  .hero-bottom {
+    bottom: 23px;
+    gap: 14px;
+  }
+  .scroll-cue {
+    font-size: 9px;
+    max-width: 100px;
+  }
+  .scroll-cue span {
+    display: block;
+    margin: 0 0 5px;
+  }
+  .hero-media-note {
+    font-size: 8px;
+  }
+  .motion-toggle {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+  .about-section h2,
+  .story-copy h2,
+  .developer-section h2 {
+    font-size: 30px;
+  }
+  .about-text .about-lead {
+    font-size: 19px;
+  }
+  .story-landscape {
+    min-height: 270px;
+  }
+  .story-copy {
+    padding: 55px 24px;
+  }
+  .developer-card {
+    padding-left: 22px;
+  }
+  .privacy-grid h3 {
+    font-size: 18px;
+  }
+  .landscape-site .site-footer .brand-brush {
+    font-size: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landscape-site *,
+  .landscape-site *::before,
+  .landscape-site *::after {
+    scroll-behavior: auto;
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Keep the public guide readable, including on narrow institutional displays. */
+.landscape-site #main p:not(.eyebrow),
+.landscape-site .site-footer p,
+.landscape-site .requirements > div,
+.landscape-site .faq-list details > p {
+  font-size: 1rem;
+  line-height: 1.85;
+}
+.landscape-site nav,
+.landscape-site .button,
+.landscape-site .text-link,
+.landscape-site .small-tag,
+.landscape-site .eyebrow,
+.landscape-site .copy-button,
+.landscape-site .motion-toggle,
+.landscape-site .footer-links,
+.landscape-site .faq-list summary {
+  font-size: 0.875rem;
+}
+.landscape-site #main .river-hero-description:not(.eyebrow) {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+.landscape-site .install-doc {
+  width: fit-content;
+  max-width: 100%;
+}
+.landscape-site .code-card pre,
+.landscape-site .code-card code {
+  font-size: 0.875rem;
+}
+.landscape-site .requirements > div {
+  grid-template-columns: 100px 1fr;
+}
+@media (max-width: 850px) {
+  .landscape-site .install-intro {
+    display: block;
+  }
+  .landscape-site .requirements {
+    margin-top: 30px;
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
