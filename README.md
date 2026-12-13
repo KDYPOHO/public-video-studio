@@ -6,7 +6,7 @@
 
 영상 편집이 낯선 공무원분들도 편안하게 소식을 전할 수 있도록, 편집 부담을 덜어드리고 싶은 마음으로 만들었습니다.
 
-**[홈페이지·쉬운 설치 안내](https://public-video-studio-kdy.kdy0512082.chatgpt.site)** · [Windows 앱 다운로드](https://github.com/KDYPOHO/public-video-studio/releases/tag/v0.1.5)
+**[홈페이지·쉬운 설치 안내](https://public-video-studio-kdy.kdy0512082.chatgpt.site)** · [Windows 앱 다운로드](https://github.com/KDYPOHO/public-video-studio/releases/tag/v0.1.6)
 
 ## 사용할 수 있는 기능
 
@@ -24,7 +24,7 @@
 
 **Windows에서 처음 쓰는 분**
 
-1. [Windows 앱 ZIP](https://github.com/KDYPOHO/public-video-studio/releases/download/v0.1.5/public-video-studio-0.1.5-windows-x64.zip)을 받아 압축을 모두 풉니다. GitHub의 `Source code` ZIP과는 다릅니다.
+1. [Windows 앱 ZIP](https://github.com/KDYPOHO/public-video-studio/releases/download/v0.1.6/public-video-studio-0.1.6-windows-x64.zip)을 받아 압축을 모두 풉니다. GitHub의 `Source code` ZIP과는 다릅니다.
 2. **공공영상 제작소.exe** 아이콘을 두 번 클릭합니다. **Python·Node.js·Git을 따로 설치하지 않아도 됩니다.**
 3. 첫 실행에 AI 모델·도구를 자동으로 준비하고 편집 화면을 엽니다. **영상 선택 → 올리고 자동 제작 → 검수본 다운로드** 순서로 사용합니다.
 4. 앱 창에서 **바탕화면 바로가기**를 만들면 다음부터 그 아이콘으로 켤 수 있습니다.
