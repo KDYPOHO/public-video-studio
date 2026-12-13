@@ -10,7 +10,7 @@ import time
 import traceback
 import zipfile
 
-from . import VERSION, adapters, media, ocr, review, subtitles
+from . import VERSION, adapters, media, nle, ocr, review, subtitles
 from .documents import read_document
 from .store import atomic_json, digest, now
 
@@ -710,6 +710,12 @@ def export_bundle(store, pid, kind):
                     archive.writestr(name, json.dumps(plan, ensure_ascii=False, indent=2))
                 else:
                     archive.write(base / name, name)
+        # Cut list for Final Cut Pro, Premiere Pro and DaVinci Resolve. Names only, never local paths.
+        plan = p.get("plan")
+        video = next((a for a in p.get("assets", []) if a["kind"] == "video"), None)
+        if plan and video and p.get("media"):
+            for name, text in nle.files(plan, p["media"], video["name"], p.get("title")).items():
+                archive.writestr(f"편집파일/{name}", text)
         archive.writestr(
             "READ-ME.txt",
             "검수용 묶음 · 미확인 항목이 있어 게시 승인이 아닙니다."

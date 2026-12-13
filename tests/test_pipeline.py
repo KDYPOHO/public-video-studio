@@ -74,7 +74,11 @@ def test_srt_fallback_produces_review_bundle_but_never_release_without_ai(tmp_pa
             "cover.png",
             "sources.csv",
             "review-report.json",
+            "편집파일/project.fcpxml",
+            "편집파일/premiere-resolve.xml",
+            "편집파일/cuts.edl",
         } <= set(z.namelist())
+        assert "originals" not in z.read("편집파일/project.fcpxml").decode("utf-8")
         assert "검수용" in z.read("READ-ME.txt").decode("utf-8")
         assert "originals" not in "\n".join(z.namelist())
     with pytest.raises(ValueError, match="차단"):
